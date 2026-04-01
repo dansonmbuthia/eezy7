@@ -1,0 +1,44 @@
+{% extends "IMS/base.html" %}
+{% block title %}Log Issue | Eezy IMS{% endblock %}
+{% block page_heading %}Log Issue{% endblock %}
+{% block content %}
+<div class="workspace-grid single-column">
+<section class="surface-card form-surface">
+<form method="POST" class="stack-form">{% csrf_token %}
+<div class="form-row two-col-form">
+<div class="form-group"><label>Service Source</label><select id="category_select"><option value="valuation">Valuation</option><option value="tracking">Tracking</option></select></div>
+<div class="form-group"><label>Registration</label><div class="inline-input"><input type="text" name="registration" id="reg_input" required><button type="button" class="btn-secondary" onclick="fetchVehicleData()">Fetch</button></div></div>
+</div>
+<div class="form-row two-col-form">
+<div class="form-group"><label>Customer Name</label><input type="text" name="customer_name" id="cust_name" readonly></div>
+<div class="form-group"><label>Phone</label><input type="text" name="phone_number" id="cust_phone" readonly></div>
+</div>
+<div class="form-row two-col-form">
+<div class="form-group"><label>Email</label><input type="email" name="customer_email" id="cust_email"></div>
+<div class="form-group"><label>Service Type</label><select name="service_type"><option value="Repair">Repair</option><option value="Installation">Installation</option><option value="Maintenance">Maintenance</option></select></div>
+</div>
+<div class="form-group"><label>Location</label><input type="text" name="location"></div>
+<div class="form-group"><label>Complaint / Notes</label><textarea name="notes" rows="6" required></textarea></div>
+<button type="submit" class="btn-primary btn-wide">Post Ticket</button>
+</form>
+</section>
+</div>
+{% endblock %}
+{% block page_scripts %}
+<script>
+function fetchVehicleData() {
+    const regNo = document.getElementById('reg_input').value.trim().toUpperCase();
+    const service = document.getElementById('category_select').value;
+    if (!regNo) return alert('Enter a registration number first.');
+    fetch(`/fetch-external-data/?reg_no=${encodeURIComponent(regNo)}&service=${encodeURIComponent(service)}`)
+      .then(r => r.json())
+      .then(data => {
+        if (!data.success) throw new Error(data.message || 'No record found');
+        document.getElementById('cust_name').value = data.customer_name || '';
+        document.getElementById('cust_phone').value = data.phone || '';
+        document.getElementById('cust_email').value = data.email || '';
+      })
+      .catch(err => alert(err.message || 'Failed to fetch vehicle data.'));
+}
+</script>
+{% endblock %}

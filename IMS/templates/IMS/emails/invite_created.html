@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html><body style="font-family:Arial,sans-serif;background:#f5f7fb;padding:24px;">
+<div style="max-width:640px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e5e7eb;">
+    <div style="background:#0f172a;color:#fff;padding:24px;">
+        <div style="font-size:22px;font-weight:700;">EEZY QC IMS</div>
+        <div style="font-size:14px;opacity:.85;">Registration invitation</div>
+    </div>
+    <div style="padding:24px;color:#1f2937;font-size:14px;line-height:1.6;">
+        <p>Hello,</p>
+        <p>You have been invited to register for the EEZY QC IMS system as <strong>{{ role_name }}</strong>.</p>
+        <p><a href="{{ generated_link }}" style="display:inline-block;background:#16a34a;color:#fff;text-decoration:none;padding:12px 18px;border-radius:10px;">Open registration link</a></p>
+        <p>This link expires in <strong>15 minutes</strong>. A new link cannot be generated while this one is still active.</p>
+        <p>System URL:<br><a href="{{ generated_link|cut:'?token=' }}">{{ generated_link|cut:'?token=' }}</a></p>
+        <p>Regards,<br>EEZY QC IMS</p>
+    </div>
+</div>
+</body></html>

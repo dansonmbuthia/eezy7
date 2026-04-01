@@ -1,0 +1,88 @@
+{% extends "IMS/base.html" %}
+{% block title %}Submit QC Report | EEZY QC IMS{% endblock %}
+{% block page_heading %}QC Report · {{ ticket.registration|default:ticket.id }}{% endblock %}
+{% block content %}
+<section class="qc-report-shell glass-surface">
+    <div class="qc-report-layout">
+        <aside class="qc-side-panel">
+            <div class="glass-card card-pad">
+                <div class="split-heading">
+                    <div>
+                        <p class="eyebrow">Assigned Job</p>
+                        <h3>{% if ticket.registration %}{{ ticket.registration }}{% else %}Ticket #{{ ticket.id }}{% endif %}</h3>
+                    </div>
+                    <span class="status-pill {{ ticket.status|slugify }}">{{ ticket.status }}</span>
+                </div>
+                <div class="detail-stack compact-stack">
+                    <div class="detail-item"><span class="detail-label">Registration</span><strong>{{ ticket.registration|default:'-' }}</strong></div>
+                    <div class="detail-item"><span class="detail-label">Assigned By</span><strong>{{ ticket.assigned_by.get_full_name|default:ticket.assigned_by.username|default:'-' }}</strong></div>
+                    <div class="detail-item"><span class="detail-label">Time Slot</span><strong>{{ ticket.appointment_time|date:'d M Y · H:i'|default:'Not scheduled' }}</strong></div>
+                    <div class="detail-item"><span class="detail-label">Location</span><strong>{{ ticket.location|default:'Not set' }}</strong></div>
+                    <div class="detail-item"><span class="detail-label">Service</span><strong>{{ ticket.service_type|default:'Not set' }}</strong></div>
+                </div>
+            </div>
+
+            <div class="glass-card amber-card card-pad">
+                <p class="eyebrow">Issue Details</p>
+                <div class="detail-stack compact-stack">
+                    <div class="detail-item"><span class="detail-label">Customer</span><strong>{{ ticket.customer_name|default:'Unknown Customer' }}</strong></div>
+                    <div class="detail-item"><span class="detail-label">Phone</span><strong>{{ ticket.phone_number|default:'-' }}</strong></div>
+                    <div class="detail-item"><span class="detail-label">Email</span><strong>{{ ticket.customer_email|default:'-' }}</strong></div>
+                    <div class="detail-item"><span class="detail-label">Complaint</span><div class="text-block">{{ ticket.customer_complaint|default:'No complaint recorded.' }}</div></div>
+                </div>
+            </div>
+        </aside>
+
+        <div class="glass-card card-pad qc-form-card">
+            <div class="split-heading">
+                <div>
+                    <p class="eyebrow">EEZY QC IMS</p>
+                    <h3>QC Report</h3>
+                </div>
+            </div>
+            <form method="POST" enctype="multipart/form-data" class="stack-form qc-form-grid">{% csrf_token %}
+                <div class="form-group field-card field-glow">
+                    <label>Diagnosis *</label>
+                    <textarea name="diagnosis" rows="4" required placeholder="What issue did you identify?">{{ existing_report.diagnosis|default:'' }}</textarea>
+                </div>
+                <div class="form-group field-card field-glow">
+                    <label>Findings *</label>
+                    <textarea name="findings" rows="4" required placeholder="What caused the issue or what was observed?">{{ existing_report.findings|default:'' }}</textarea>
+                </div>
+                <div class="form-group field-card field-glow">
+                    <label>Actions Taken *</label>
+                    <textarea name="actions_taken" rows="4" required placeholder="What work was done?">{{ existing_report.actions_taken|default:'' }}</textarea>
+                </div>
+                <div class="form-group field-card field-glow">
+                    <label>Recommendations</label>
+                    <textarea name="recommendations" rows="4" placeholder="Any next steps, parts, or follow-up recommendations">{{ existing_report.recommendations|default:'' }}</textarea>
+                </div>
+                <div class="form-group field-card field-glow full-span">
+                    <label>QC Admin Input / Notes</label>
+                    <textarea name="qc_admin_notes" rows="3" placeholder="Additional remarks for the reviewer or QC admin">{{ existing_report.qc_admin_notes|default:'' }}</textarea>
+                </div>
+                <div class="form-group field-card upload-card field-glow">
+                    <label>Photo 1 · Vehicle Overview</label>
+                    <input type="file" name="photo_1" accept="image/*">
+                </div>
+                <div class="form-group field-card upload-card field-glow">
+                    <label>Photo 2 · Damage / Close-up</label>
+                    <input type="file" name="photo_2" accept="image/*">
+                </div>
+                <div class="form-group field-card upload-card field-glow">
+                    <label>Photo 3 · Interior / Dashboard</label>
+                    <input type="file" name="photo_3" accept="image/*">
+                </div>
+                <div class="form-group field-card upload-card field-glow">
+                    <label>Photo 4 · Extra Evidence</label>
+                    <input type="file" name="photo_4" accept="image/*">
+                </div>
+                <div class="form-actions-row full-span">
+                    <a href="{% url 'qc_jobs' %}" class="btn-secondary">Cancel</a>
+                    <button type="submit" class="btn-primary">Submit Report</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

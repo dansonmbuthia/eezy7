@@ -1,0 +1,28 @@
+{% extends "IMS/base.html" %}
+{% block title %}System Logs | EEZY QC IMS{% endblock %}
+{% block page_heading %}System Logs{% endblock %}
+{% block content %}
+<section class="surface-card table-surface glass-surface">
+    <div class="section-toolbar"><div><p class="eyebrow">Monitoring</p><h3>Process Failure & Audit Logs</h3></div></div>
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead><tr><th>Time</th><th>Level</th><th>Module</th><th>Action</th><th>Ticket</th><th>User</th><th>Message</th></tr></thead>
+            <tbody>
+            {% for log in logs %}
+            <tr>
+                <td>{{ log.created_at|date:'d M Y H:i:s' }}</td>
+                <td><span class="status-pill {% if log.level == 'ERROR' %}rejected{% elif log.level == 'WARNING' %}pending{% else %}active{% endif %}">{{ log.level }}</span></td>
+                <td>{{ log.module }}</td>
+                <td>{{ log.action }}</td>
+                <td>{% if log.ticket %}{{ log.ticket.registration|default:log.ticket.id }}{% else %}-{% endif %}</td>
+                <td>{{ log.user.get_full_name|default:log.user.username|default:'-' }}</td>
+                <td>{{ log.message }}{% if log.details %}<br><small>{{ log.details }}</small>{% endif %}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7" class="empty-state">No logs yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

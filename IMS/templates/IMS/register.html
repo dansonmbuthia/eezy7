@@ -1,0 +1,62 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | Eezy IMS</title>
+    <link rel="stylesheet" href="{% static 'IMS/css/style.css' %}">
+</head>
+<body class="auth-page">
+    <div class="auth-layout single-card">
+        <section class="auth-card wide">
+            <div class="auth-card-header">
+                <p class="eyebrow">Eezy Group</p>
+                <h2>Create your account</h2>
+                <p>Complete your registration to access the IMS workspace.</p>
+            </div>
+
+            {% if messages %}
+                <div class="messages-container compact">
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <form method="POST" class="stack-form two-col-form">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="first_name">First Name</label>
+                    <input type="text" id="first_name" name="first_name" required>
+                </div>
+                <div class="form-group">
+                    <label for="last_name">Last Name</label>
+                    <input type="text" id="last_name" name="last_name" required>
+                </div>
+                <div class="form-group full-span">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" name="email" value="{{ email|default:'' }}" {% if invite_email %}readonly{% endif %} required>
+                </div>
+                <div class="form-group">
+                    <label>Assigned Role</label>
+                    <input type="text" value="{{ invite_role|default:'User' }}" readonly>
+                </div>
+                <div class="form-group"></div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <div class="form-group">
+                    <label for="re_password">Repeat Password</label>
+                    <input type="password" id="re_password" name="re_password" required>
+                </div>
+                <div class="full-span">
+                    <button type="submit" class="btn-primary btn-full">Complete Registration</button>
+                </div>
+            </form>
+        </section>
+    </div>
+    <script src="{% static 'IMS/js/app.js' %}"></script>
+</body>
+</html>

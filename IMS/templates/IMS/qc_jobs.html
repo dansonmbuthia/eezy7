@@ -1,0 +1,39 @@
+{% extends "IMS/base.html" %}
+{% block title %}My QC Jobs | EEZY QC IMS{% endblock %}
+{% block page_heading %}My QC Jobs{% endblock %}
+{% block content %}
+<div class="stats-grid">
+    <article class="stat-card"><span class="stat-label">Assigned Jobs</span><strong class="stat-value">{{ tickets|length }}</strong></article>
+    <article class="stat-card"><span class="stat-label">Reports Submitted</span><strong class="stat-value">{{ submitted_count|default:0 }}</strong></article>
+    <article class="stat-card"><span class="stat-label">Pending Review</span><strong class="stat-value">{{ pending_review_count|default:0 }}</strong></article>
+    <article class="stat-card"><span class="stat-label">Awaiting Report</span><strong class="stat-value">{{ awaiting_report_count|default:0 }}</strong></article>
+</div>
+<section class="surface-card table-surface">
+    <div class="section-toolbar"><div><p class="eyebrow">QC Workspace</p><h3>Assigned Jobs</h3></div></div>
+    <div class="table-responsive qc-ticket-grid">
+        {% for ticket in tickets %}
+        <article class="job-card">
+            <div class="job-card-head">
+                <div>
+                    <strong>#{{ ticket.id }}</strong>
+                    <div class="form-hint">{{ ticket.registration|default:'-' }}</div>
+                </div>
+                <span class="status-pill {{ ticket.status|slugify }}">{{ ticket.status }}</span>
+            </div>
+            <div class="job-card-meta">
+                <span class="mini-meta"><i class="fas fa-user"></i> {{ ticket.customer_name|default:'Unknown Customer' }}</span>
+                <span class="mini-meta"><i class="fas fa-location-dot"></i> {{ ticket.location|default:'No location' }}</span>
+                <span class="mini-meta"><i class="fas fa-calendar"></i> {{ ticket.created_at|date:'d/m/Y' }}</span>
+            </div>
+            <div>{{ ticket.customer_complaint|default:'No complaint recorded.' }}</div>
+            <div class="job-card-footer">
+                <div class="form-hint">Service: {{ ticket.service_type|default:'Not set' }}</div>
+                <a class="btn-primary" href="{% url 'submit_qc_report' ticket.id %}">Open Job</a>
+            </div>
+        </article>
+        {% empty %}
+        <div class="empty-state">No assigned jobs.</div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

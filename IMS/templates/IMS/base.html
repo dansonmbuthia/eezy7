@@ -1,0 +1,82 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Eezy IMS{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'IMS/css/style.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="brand-block brand-with-logo">
+            <div class="brand-logo-wrap">
+                <img src="{% static 'IMS/img/logo-primary.png' %}" alt="Eezy logo" class="brand-logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                <div class="brand-icon brand-icon-fallback"><i class="fas fa-layer-group"></i></div>
+            </div>
+            <div>
+                <p class="eyebrow">Eezy Group</p>
+                <h1>IMS Portal</h1>
+                <small>{{ current_role_name }}</small>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            {% if nav_permissions.view_dashboard %}
+            <a href="{% url 'dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"><i class="fas fa-chart-line"></i><span>Dashboard</span></a>
+            {% endif %}
+            {% if nav_permissions.log_issue %}
+            <a href="{% url 'log_issue' %}" class="nav-link {% if request.resolver_match.url_name == 'log_issue' %}active{% endif %}"><i class="fas fa-plus-circle"></i><span>Log Issue</span></a>
+            {% endif %}
+            {% if nav_permissions.view_assigned_jobs %}
+            <a href="{% url 'qc_jobs' %}" class="nav-link {% if request.resolver_match.url_name == 'qc_jobs' %}active{% endif %}"><i class="fas fa-screwdriver-wrench"></i><span>My QC Jobs</span></a>
+            {% endif %}
+            {% if nav_permissions.approve_qc_report %}
+            <a href="{% url 'review_reports' %}" class="nav-link {% if request.resolver_match.url_name == 'review_reports' %}active{% endif %}"><i class="fas fa-clipboard-check"></i><span>Approve Reports</span></a>
+            {% endif %}
+            {% if nav_permissions.view_reports %}
+            <a href="{% url 'reports' %}" class="nav-link {% if request.resolver_match.url_name == 'reports' %}active{% endif %}"><i class="fas fa-file-pdf"></i><span>Reports</span></a>
+            {% endif %}
+            {% if nav_permissions.manage_users %}
+            <a href="{% url 'admin_users' %}" class="nav-link {% if request.resolver_match.url_name == 'admin_users' %}active{% endif %}"><i class="fas fa-users-cog"></i><span>User Management</span></a>
+            {% endif %}
+            {% if nav_permissions.manage_roles %}
+            <a href="{% url 'role_list' %}" class="nav-link {% if request.resolver_match.url_name == 'role_list' or request.resolver_match.url_name == 'role_create' or request.resolver_match.url_name == 'role_edit' %}active{% endif %}"><i class="fas fa-shield-halved"></i><span>Roles & Rights</span></a>
+            {% endif %}
+            {% if nav_permissions.view_logs %}
+            <a href="{% url 'logs_view' %}" class="nav-link {% if request.resolver_match.url_name == 'logs_view' %}active{% endif %}"><i class="fas fa-list-check"></i><span>System Logs</span></a>
+            {% endif %}
+        </nav>
+        <div class="sidebar-footer">
+            <a href="{% url 'logout' %}" class="logout-link"><i class="fas fa-right-from-bracket"></i> Logout</a>
+        </div>
+    </aside>
+    <main class="main-panel">
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">Operations Workspace</p>
+                <h2>{% block page_heading %}Welcome{% endblock %}</h2>
+            </div>
+            <div class="topbar-user">
+                <span class="user-avatar">{{ request.user.first_name|default:request.user.username|slice:':1'|upper }}</span>
+                <div>
+                    <strong>{{ request.user.get_full_name|default:request.user.username }}</strong>
+                    <p>{{ request.user.email }}</p>
+                </div>
+            </div>
+        </header>
+        {% if messages %}
+        <div class="messages-container">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        <section class="content-area">{% block content %}{% endblock %}</section>
+    </main>
+</div>
+<script src="{% static 'IMS/js/app.js' %}"></script>
+{% block page_scripts %}{% endblock %}
+</body>
+</html>

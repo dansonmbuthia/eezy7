@@ -1,0 +1,13 @@
+{% extends "IMS/base.html" %}
+{% block title %}Roles | Eezy IMS{% endblock %}
+{% block page_heading %}Roles & Rights{% endblock %}
+{% block content %}
+<section class="surface-card table-surface">
+<div class="section-toolbar"><div><p class="eyebrow">Access Control</p><h3>Role list</h3></div><a href="{% url 'role_create' %}" class="btn-primary">Add Role</a></div>
+<div class="table-responsive"><table class="data-table"><thead><tr><th>Role</th><th>Permissions</th><th>System</th><th>Actions</th></tr></thead><tbody>
+{% for role in roles %}
+<tr><td>{{ role.name }}</td><td>{% for permission in role.permissions.all %}<span class="role-badge">{{ permission.code }}</span>{% empty %}-{% endfor %}</td><td>{{ role.is_system|yesno:'Yes,No' }}</td><td><a class="icon-btn" href="{% url 'role_edit' role.id %}"><i class="fas fa-pen"></i></a>{% if not role.is_system %}<a class="icon-btn danger" href="{% url 'role_delete' role.id %}" onclick="return confirm('Delete role?')"><i class="fas fa-trash"></i></a>{% endif %}</td></tr>
+{% endfor %}
+</tbody></table></div>
+</section>
+{% endblock %}

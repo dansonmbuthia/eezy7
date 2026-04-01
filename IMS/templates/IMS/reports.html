@@ -1,0 +1,27 @@
+{% extends "IMS/base.html" %}
+{% block title %}Reports | EEZY QC IMS{% endblock %}
+{% block page_heading %}Completed Reports{% endblock %}
+{% block content %}
+<section class="surface-card table-surface glass-surface">
+    <div class="section-toolbar"><div><p class="eyebrow">Completed Jobs</p><h3>Downloadable Reports</h3></div></div>
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead><tr><th>Ticket</th><th>Registration</th><th>Assigned QC</th><th>Approved By</th><th>Completed</th><th>PDF</th></tr></thead>
+            <tbody>
+            {% for ticket in tickets %}
+            <tr>
+                <td>#{{ ticket.id }}</td>
+                <td>{{ ticket.registration|default:'-' }}</td>
+                <td>{{ ticket.assigned_to.get_full_name|default:ticket.assigned_to.username|default:'-' }}</td>
+                <td>{{ ticket.approval_by.get_full_name|default:ticket.approval_by.username|default:'-' }}</td>
+                <td>{{ ticket.updated_at|date:'d M Y H:i' }}</td>
+                <td><a class="btn-primary" href="{% url 'export_report_pdf' ticket.id %}"><i class="fas fa-file-arrow-down"></i> Download PDF</a></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="empty-state">No completed reports yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

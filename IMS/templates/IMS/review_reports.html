@@ -1,0 +1,51 @@
+{% extends "IMS/base.html" %}
+{% block title %}Review Reports | EEZY QC IMS{% endblock %}
+{% block page_heading %}QC Approval Queue{% endblock %}
+{% block content %}
+<section class="review-grid">
+{% for report in reports %}
+<article class="glass-card review-card card-pad">
+    <div class="split-heading">
+        <div>
+            <p class="eyebrow">Pending Approval</p>
+            <h3>Ticket #{{ report.ticket.id }} · {{ report.ticket.registration|default:'-' }}</h3>
+        </div>
+        <span class="status-pill pending-approval">{{ report.status }}</span>
+    </div>
+    <div class="review-meta-grid">
+        <div class="mini-panel"><span class="detail-label">QC User</span><strong>{{ report.qc_user.get_full_name|default:report.qc_user.username }}</strong></div>
+        <div class="mini-panel"><span class="detail-label">Customer</span><strong>{{ report.ticket.customer_name|default:'-' }}</strong></div>
+        <div class="mini-panel"><span class="detail-label">Location</span><strong>{{ report.ticket.location|default:'-' }}</strong></div>
+        <div class="mini-panel"><span class="detail-label">Complaint</span><strong>{{ report.ticket.customer_complaint|default:'-' }}</strong></div>
+    </div>
+    <div class="report-section-grid">
+        <div class="field-card"><span class="detail-label">Diagnosis</span><div class="text-block">{{ report.diagnosis|default:report.remarks|default:'-' }}</div></div>
+        <div class="field-card"><span class="detail-label">Findings</span><div class="text-block">{{ report.findings|default:'-' }}</div></div>
+        <div class="field-card"><span class="detail-label">Actions Taken</span><div class="text-block">{{ report.actions_taken|default:'-' }}</div></div>
+        <div class="field-card"><span class="detail-label">Recommendations</span><div class="text-block">{{ report.recommendations|default:'-' }}</div></div>
+    </div>
+    <div class="photo-strip">
+        {% for photo in report.photos.all %}
+        <a href="{{ photo.image.url }}" target="_blank" class="inline-badge"><i class="fas fa-image"></i> Photo {{ forloop.counter }}</a>
+        {% empty %}
+        <span class="form-hint">No photos uploaded.</span>
+        {% endfor %}
+    </div>
+    <div class="decision-grid">
+        <form method="POST" action="{% url 'review_report_action' report.id 'approve' %}" class="field-card field-glow decision-form">{% csrf_token %}
+            <label>Approval Note</label>
+            <textarea name="review_comment" rows="3" placeholder="Optional approval comment"></textarea>
+            <button class="btn-primary btn-full" type="submit">Approve Report</button>
+        </form>
+        <form method="POST" action="{% url 'review_report_action' report.id 'reject' %}" class="field-card field-glow decision-form">{% csrf_token %}
+            <label>Reason for Rejection</label>
+            <textarea name="review_comment" rows="3" placeholder="State what should be corrected" required></textarea>
+            <button class="btn-secondary btn-full" type="submit">Reject Report</button>
+        </form>
+    </div>
+</article>
+{% empty %}
+<div class="glass-card card-pad empty-state">No submitted reports pending review.</div>
+{% endfor %}
+</section>
+{% endblock %}

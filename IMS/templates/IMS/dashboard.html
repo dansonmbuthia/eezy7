@@ -1,0 +1,197 @@
+{% extends "IMS/base.html" %}
+{% load ims_tags %}
+{% block title %}Dashboard | EEZY QC IMS{% endblock %}
+{% block page_heading %}Monitoring Center{% endblock %}
+
+{% block content %}
+<div class="stats-grid">
+    <article class="stat-card">
+        <span class="stat-label">New</span>
+        <strong class="stat-value">{{ stats.New|default:0 }}</strong>
+    </article>
+    <article class="stat-card">
+        <span class="stat-label">Assigned</span>
+        <strong class="stat-value">{{ stats.Assigned|default:0 }}</strong>
+    </article>
+    <article class="stat-card">
+        <span class="stat-label">In Progress</span>
+        <strong class="stat-value">{{ stats|get_item:'In Progress'|default:0 }}</strong>
+    </article>
+    <article class="stat-card">
+        <span class="stat-label">Pending Approval</span>
+        <strong class="stat-value">{{ stats|get_item:'Pending Approval'|default:0 }}</strong>
+    </article>
+    <article class="stat-card">
+        <span class="stat-label">Complete</span>
+        <strong class="stat-value">{{ stats.Complete|default:0 }}</strong>
+    </article>
+    <article class="stat-card accent-danger">
+        <span class="stat-label">Rejected</span>
+        <strong class="stat-value">{{ stats.Rejected|default:0 }}</strong>
+    </article>
+</div>
+
+<div class="workspace-grid with-detail-pane">
+    <section class="surface-card table-surface glass-surface">
+        <div class="section-toolbar">
+            <div>
+                <p class="eyebrow">Ticket Queue</p>
+                <h3>Operational Tickets</h3>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Registration</th>
+                        <th>Customer</th>
+                        <th>Assigned To</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ticket in tickets %}
+                    <tr>
+                        <td>#{{ ticket.id }}</td>
+                        <td>{{ ticket.registration|default:"-" }}</td>
+                        <td>{{ ticket.customer_name|default:"-" }}</td>
+                        <td>
+                            {% if ticket.assigned_to %}
+                                {% if ticket.assigned_to.get_full_name %}
+                                    {{ ticket.assigned_to.get_full_name }}
+                                {% else %}
+                                    {{ ticket.assigned_to.username|default:"-" }}
+                                {% endif %}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="status-pill {{ ticket.status|slugify }}">
+                                {{ ticket.status }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if nav_permissions.assign_tickets %}
+                                <button
+                                    class="icon-btn"
+                                    type="button"
+                                    onclick="openAssign('{{ ticket.id }}', '{{ ticket.location|default:''|escapejs }}', '{{ ticket.service_type|default:''|escapejs }}')"
+                                    title="Assign ticket"
+                                >
+                                    <i class="fas fa-user-check"></i>
+                                </button>
+                            {% elif nav_permissions.submit_qc_report and ticket.assigned_to_id == request.user.id %}
+                                <a class="icon-btn" href="{% url 'submit_qc_report' ticket.id %}" title="Submit QC report">
+                                    <i class="fas fa-file-signature"></i>
+                                </a>
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="empty-state">No tickets found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    {% if nav_permissions.assign_tickets %}
+    <aside class="detail-pane open glass-surface" id="assignPane">
+        <div class="detail-pane-header">
+            <div>
+                <p class="eyebrow">Assignment</p>
+                <h3>Assign ticket</h3>
+            </div>
+        </div>
+
+        <form
+            method="POST"
+            class="stack-form compact-panel-form"
+            action="{% url 'assign_ticket' %}"
+            onsubmit="return validateAssignForm()"
+        >
+            {% csrf_token %}
+
+            <input type="hidden" name="ticket_id" id="assign_ticket_id" value="">
+
+            <div class="form-group field-glow">
+                <label for="assigned_to">QC User</label>
+                <select name="assigned_to" id="assigned_to" required>
+                    <option value="">Select QC user</option>
+                    {% for qc in qc_users %}
+                        <option value="{{ qc.id }}">
+                            {% if qc.get_full_name %}
+                                {{ qc.get_full_name }}
+                            {% else %}
+                                {{ qc.username }}
+                            {% endif %}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group field-glow">
+                <label for="assign_location">Location / Tech</label>
+                <input type="text" name="location" id="assign_location">
+            </div>
+
+            <div class="form-group field-glow">
+                <label for="assign_service">Service Type</label>
+                <select name="service_type" id="assign_service">
+                    <option value="Repair">Repair</option>
+                    <option value="Installation">Installation</option>
+                    <option value="Maintenance">Maintenance</option>
+                </select>
+            </div>
+
+            <div class="form-group field-glow">
+                <label for="appointment_time">Appointment</label>
+                <input type="datetime-local" name="appointment_time" id="appointment_time">
+            </div>
+
+            <button type="submit" class="btn-primary btn-full">Assign Job</button>
+        </form>
+    </aside>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script>
+function openAssign(id, location, service) {
+    const ticketInput = document.getElementById("assign_ticket_id");
+    const locationInput = document.getElementById("assign_location");
+    const serviceInput = document.getElementById("assign_service");
+
+    if (ticketInput) {
+        ticketInput.value = id || "";
+    }
+
+    if (locationInput) {
+        locationInput.value = location || "";
+    }
+
+    if (serviceInput) {
+        const allowedServices = ["Repair", "Installation", "Maintenance"];
+        serviceInput.value = allowedServices.includes(service) ? service : "Repair";
+    }
+}
+
+function validateAssignForm() {
+    const ticketInput = document.getElementById("assign_ticket_id");
+    if (!ticketInput || !ticketInput.value) {
+        alert("Please click the assign icon on a ticket first.");
+        return false;
+    }
+    return true;
+}
+</script>
+{% endblock %}

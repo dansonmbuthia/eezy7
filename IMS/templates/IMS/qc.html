@@ -1,0 +1,125 @@
+{% extends 'IMS/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="qc-viewport-wrapper">
+
+    <div class="qc-top-stats">
+        <div class="qc-stat-box">
+            <span class="qc-label">New Tickets</span>
+            <span class="qc-number">{{ stats.new|default:"0" }}</span>
+        </div>
+        <div class="qc-stat-box">
+            <span class="qc-label">Assigned</span>
+            <span class="qc-number">{{ stats.assigned|default:"0" }}</span>
+        </div>
+        <div class="qc-stat-box">
+            <span class="qc-label">QC Done</span>
+            <span class="qc-number">{{ stats.done|default:"0" }}</span>
+        </div>
+        <div class="qc-stat-box">
+            <span class="qc-label">Escalated</span>
+            <span class="qc-number">{{ stats.escalated|default:"0" }}</span>
+        </div>
+    </div>
+
+    <div class="qc-table-container">
+        <table class="qc-main-table">
+            <thead>
+                <tr>
+                    <th>Ticket ID</th>
+                    <th>Registration</th>
+                    <th>Issue Description</th>
+                    <th>Region</th>
+                    <th>Status</th>
+                    <th>Options</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for job in jobs %}
+                <tr class="qc-row-link" 
+                    onclick="toggleDetailPane('{{ job.ticket_id }}', '{{ job.registration }}', '{{ job.issue }}', '{{ job.region }}', '{{ job.status }}')">
+                    <td class="qc-bold">#{{ job.ticket_id }}</td>
+                    <td>{{ job.registration }}</td>
+                    <td class="qc-truncate">{{ job.issue }}</td>
+                    <td>{{ job.region }}</td>
+                    <td><span class="qc-badge-{{ job.status|slugify }}">{{ job.status }}</span></td>
+                    <td><button class="qc-mini-btn">Actions <i class="fas fa-chevron-down"></i></button></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="qc-empty-state">No jobs currently assigned to your account.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div id="qcBackdrop" class="qc-backdrop" onclick="closeQCDetail()"></div>
+    <aside id="qcDetailPane" class="qc-side-panel">
+        <div class="qc-panel-header">
+            <h2 id="js-panel-ticket">#-----</h2>
+            <button class="qc-close-btn" onclick="closeQCDetail()">&times;</button>
+        </div>
+
+        <div class="qc-panel-content">
+            <div class="qc-data-group">
+                <label>Registration</label>
+                <div id="js-panel-reg" class="qc-data-value">---</div>
+            </div>
+
+            <div class="qc-data-group">
+                <label>Issue Reported</label>
+                <div id="js-panel-issue" class="qc-data-value">---</div>
+            </div>
+
+            <div class="qc-data-group">
+                <label>Region / Branch</label>
+                <div id="js-panel-region" class="qc-data-value">---</div>
+            </div>
+
+            <hr class="qc-hr">
+
+            <div class="qc-input-group">
+                <label for="qc_remarks">Head QC Remarks</label>
+                <textarea id="qc_remarks" placeholder="Enter head QC remarks here..." rows="6"></textarea>
+            </div>
+
+            <div class="qc-input-group">
+                <label for="qc_status_update">Head QC Status</label>
+                <select id="qc_status_update">
+                    <option value="QC Done">QC Done</option>
+                    <option value="Escalated">Escalate to Tech</option>
+                    <option value="Pending Approval">Pending Approval</option>
+                </select>
+            </div>
+
+            <button type="button" class="qc-submit-trigger" onclick="handleQCUpdate()">Assign / Update</button>
+        </div>
+    </aside>
+
+</div>
+
+<script>
+    /**
+     * Injects row data into the panel and slides it out.
+     * No hardcoded strings used.
+     */
+    function toggleDetailPane(id, reg, issue, region, status) {
+        // Mapping values to IDs
+        document.getElementById('js-panel-ticket').innerText = '#' + id;
+        document.getElementById('js-panel-reg').innerText = reg;
+        document.getElementById('js-panel-issue').innerText = issue;
+        document.getElementById('js-panel-region').innerText = region;
+
+        // Visual animation
+        document.getElementById('qcDetailPane').classList.add('is-open');
+        document.getElementById('qcBackdrop').classList.add('is-active');
+    }
+
+    function closeQCDetail() {
+        document.getElementById('qcDetailPane').classList.remove('is-open');
+        document.getElementById('qcBackdrop').classList.remove('is-active');
+    }
+</script>
+{% endblock %}

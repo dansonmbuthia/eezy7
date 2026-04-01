@@ -1,0 +1,16 @@
+EEZY QC IMS Registration Invite
+
+Hello,
+
+You have been invited to register for the EEZY QC IMS system as {{ role_name }}.
+
+Registration link:
+{{ generated_link }}
+
+This link expires in 15 minutes and cannot be replaced until it lapses.
+
+Access URL:
+{{ generated_link|cut:"?" }}
+
+Regards,
+EEZY QC IMS

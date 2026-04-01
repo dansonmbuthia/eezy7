@@ -1,0 +1,13 @@
+{% extends "IMS/base.html" %}
+{% block title %}{{ mode }} Role | Eezy IMS{% endblock %}
+{% block page_heading %}{{ mode }} Role{% endblock %}
+{% block content %}
+<section class="surface-card form-surface">
+<form method="POST" class="stack-form">{% csrf_token %}
+<div class="form-group"><label>Name</label>{{ form.name }}</div>
+<div class="form-group"><label>Description</label>{{ form.description }}</div>
+<div class="form-group"><label>Permissions</label><div class="permission-grid">{{ form.permissions }}</div></div>
+<button type="submit" class="btn-primary btn-wide">{{ mode }} Role</button>
+</form>
+</section>
+{% endblock %}
